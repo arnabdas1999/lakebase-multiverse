@@ -4,8 +4,13 @@ export const Kpis = z.object({
   customers: z.number(),
   active: z.number(),
   churn_pct: z.number(),
+  returned: z.number(),
+  new_customers: z.number(),
   revenue: z.number(),
   avg_value: z.number(),
+  ad_spend_change: z.number().default(0),
+  net_6mo: z.number().default(0),
+  score: z.number().default(0),
 });
 export type Kpis = z.infer<typeof Kpis>;
 
@@ -13,10 +18,13 @@ const Plan = z.object({
   headline: z.string(),
   rationale: z.string(),
   target_segments: z.array(z.string()),
+  target_status: z.string(),
+  engage_pct: z.number(),
+  subscribe_pct: z.number(),
   value_change_pct: z.number(),
-  churn_pressure: z.number(),
-  acquisition_pct: z.number(),
+  ad_budget_change_pct: z.record(z.string(), z.number()),
 });
+export type Plan = z.infer<typeof Plan>;
 
 const Universe = z.object({
   id: z.string(),
@@ -47,9 +55,11 @@ export type Universe = z.infer<typeof Universe>;
 const State = z.object({
   dataset: z.string(),
   reality: z.object({
-    kpis: Kpis,
+    today: Kpis,
+    projection: Kpis,
+    projection_basis: z.string(),
     profile: z.array(
-      z.object({ segment: z.string(), n: z.number(), churn_rate: z.number(), avg_value: z.number(), avg_income: z.number() }),
+      z.object({ segment: z.string(), status: z.string(), n: z.number(), rate: z.number(), avg_value: z.number(), engaged_share: z.number() }),
     ),
   }),
   universes: z.array(Universe),
@@ -77,5 +87,5 @@ export const api = {
     z.object({ rows: z.number(), restorePoint: z.string(), ms: z.number() }).parse(
       await call('/api/mv/promote', { method: 'POST', body: JSON.stringify({ id }) }),
     ),
-  resetDemo: () => call('/api/mv/reset-demo', { method: 'POST' }),
+  reload: () => call('/api/mv/reload', { method: 'POST' }),
 };

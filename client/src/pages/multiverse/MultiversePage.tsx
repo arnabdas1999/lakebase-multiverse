@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton, Textarea } from '@databricks/appkit-ui/react';
 import { GitBranch, Trophy, Trash2, ArrowUpFromLine, RotateCcw, Loader2 } from 'lucide-react';
-import { api, type Kpis, type State, type Universe } from './api';
+import { api, type Kpis, type Plan, type State, type Universe } from './api';
 
 const DEFAULT_SCENARIOS = [
-  'Go ultra-luxury: double prices for everyone',
-  '48-hour viral giveaway in NYC',
-  'Cut all paid ads and invest everything in loyalty perks',
+  'Stop churn: loyalty perks, check-in emails and a subscription push for active customers at risk of leaving',
+  'Win back lapsed subscribers with a 20% comeback offer',
+  'Shift 30% of our Meta ad budget to TikTok',
 ];
 
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
@@ -14,11 +14,33 @@ const secs = (ms?: number) => (ms === undefined ? '' : `${(ms / 1000).toFixed(1)
 
 type KpiDef = { key: keyof Kpis; label: string; fmt: (n: number) => string; higherIsBetter: boolean };
 const KPIS: KpiDef[] = [
-  { key: 'revenue', label: 'Monthly revenue', fmt: money, higherIsBetter: true },
+  { key: 'net_6mo', label: '6-mo net revenue', fmt: money, higherIsBetter: true },
   { key: 'active', label: 'Active customers', fmt: (n) => n.toLocaleString(), higherIsBetter: true },
-  { key: 'churn_pct', label: 'Churn', fmt: (n) => `${n.toFixed(1)}%`, higherIsBetter: false },
-  { key: 'avg_value', label: 'Avg spend', fmt: money, higherIsBetter: true },
+  { key: 'churn_pct', label: '6-mo churn (active)', fmt: (n) => `${n.toFixed(1)}%`, higherIsBetter: false },
+  { key: 'returned', label: 'Won back', fmt: (n) => n.toLocaleString(), higherIsBetter: true },
+  { key: 'new_customers', label: 'New customers', fmt: (n) => n.toLocaleString(), higherIsBetter: true },
+  { key: 'revenue', label: 'Monthly revenue', fmt: money, higherIsBetter: true },
 ];
+
+function Levers({ plan }: { plan: Plan }) {
+  const ads = Object.entries(plan.ad_budget_change_pct).filter(([, v]) => v !== 0);
+  const chips = [
+    `${plan.target_segments.length ? plan.target_segments.join(', ') : 'all segments'} · ${plan.target_status}`,
+    plan.engage_pct ? `engage ${plan.engage_pct}%` : '',
+    plan.subscribe_pct ? `subscribe ${plan.subscribe_pct}%` : '',
+    plan.value_change_pct ? `price ${plan.value_change_pct > 0 ? '+' : ''}${plan.value_change_pct}%` : '',
+    ...ads.map(([k, v]) => `${k} ads ${v > 0 ? '+' : ''}${v}%`),
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-wrap gap-1">
+      {chips.map((c) => (
+        <Badge key={c} variant="secondary" className="font-normal">
+          {c}
+        </Badge>
+      ))}
+    </div>
+  );
+}
 
 function Delta({ value, base, higherIsBetter }: { value: number; base: number; higherIsBetter: boolean }) {
   if (base === 0) return null;
@@ -101,10 +123,16 @@ function UniverseCard({
       <CardContent className="flex flex-1 flex-col gap-4">
         {u.status === 'error' && <p className="text-sm text-destructive">{u.error}</p>}
         {u.plan && (
-          <div>
+          <div className="space-y-2">
             <p className="font-medium">{u.plan.headline}</p>
+            <Levers plan={u.plan} />
             <p className="text-sm text-muted-foreground">{u.plan.rationale}</p>
           </div>
+        )}
+        {u.kpis && (
+          <p className={`text-sm font-semibold ${u.kpis.score >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+            Score vs doing nothing: {u.kpis.score >= 0 ? '+' : ''}{(u.kpis.score * 100).toFixed(1)}
+          </p>
         )}
         {u.kpis ? (
           <KpiList kpis={u.kpis} base={reality} />
@@ -203,7 +231,7 @@ export function MultiversePage() {
 
   const universes = data?.universes ?? [];
   const live = universes.filter((u) => u.status === 'ready' && u.kpis);
-  const leader = live.length > 1 ? live.reduce((a, b) => ((b.kpis?.revenue ?? 0) > (a.kpis?.revenue ?? 0) ? b : a)) : undefined;
+  const leader = live.length > 1 ? live.reduce((a, b) => ((b.kpis?.score ?? 0) > (a.kpis?.score ?? 0) ? b : a)) : undefined;
   const collapsedCount = universes.filter((u) => u.status === 'collapsed').length;
 
   return (
@@ -220,9 +248,9 @@ export function MultiversePage() {
           size="sm"
           className="ml-auto"
           disabled={pending !== null}
-          onClick={() => void act('Reset', api.resetDemo, () => 'Demo data rebuilt')}
+          onClick={() => void act('Reloading reality', api.reload, () => 'Reality reloaded from Unity Catalog')}
         >
-          <RotateCcw className="mr-1 h-4 w-4" /> Reset demo data
+          <RotateCcw className="mr-1 h-4 w-4" /> Reload reality
         </Button>
       </div>
 
@@ -257,18 +285,25 @@ export function MultiversePage() {
           <CardHeader className="space-y-1">
             <CardTitle className="text-base">Universe 0 · Reality</CardTitle>
             <p className="text-sm text-muted-foreground">
-              production branch · <span className="font-mono">{data?.dataset ?? '…'}</span>
+              production branch · {data?.dataset ?? '…'}
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            {data ? <KpiList kpis={data.reality.kpis} /> : <Skeleton className="h-36 w-full" />}
+            {data && (
+              <p className="text-sm">
+                Today: <b>{data.reality.today.active.toLocaleString()}</b> active of {data.reality.today.customers.toLocaleString()} customers ·{' '}
+                {money(data.reality.today.revenue)}/mo
+              </p>
+            )}
+            <p className="text-xs font-medium text-muted-foreground">If we do nothing for 6 months</p>
+            {data ? <KpiList kpis={data.reality.projection} /> : <Skeleton className="h-36 w-full" />}
             {data && (
               <div className="text-xs text-muted-foreground">
-                <p className="mb-1 font-medium">Measured baselines</p>
+                <p className="mb-1 font-medium">Churn model (measured, backtest AUC 0.82)</p>
                 <ul className="grid grid-cols-2 gap-x-3">
                   {data.reality.profile.map((p) => (
-                    <li key={p.segment}>
-                      {p.segment}: churn {(p.churn_rate * 100).toFixed(1)}%
+                    <li key={`${p.segment}-${p.status}`}>
+                      {p.segment} {p.status}: {p.status === 'active' ? 'churn' : 'return'} {(p.rate * 100).toFixed(1)}%
                     </li>
                   ))}
                 </ul>
@@ -281,7 +316,7 @@ export function MultiversePage() {
             <UniverseCard
               key={u.id}
               u={u}
-              reality={data.reality.kpis}
+              reality={data.reality.projection}
               leading={leader?.id === u.id}
               busy={pending !== null}
               othersCollapsed={collapsedCount > 0}

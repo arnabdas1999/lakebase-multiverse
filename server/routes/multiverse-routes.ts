@@ -1,12 +1,24 @@
 import { z } from 'zod';
 import { Application, Response } from 'express';
-import { DATASET, DEMO_SEED_SQL, DEMO_TABLE_SQL } from '../multiverse/dataset';
-import { cleanup, collapse, initEngine, promote, realityKpis, realityProfile, split, state, type ProdQuery } from '../multiverse/engine';
+import {
+  cleanup,
+  collapse,
+  hasActiveUniverses,
+  initEngine,
+  promote,
+  realityState,
+  split,
+  state,
+  type ProdQuery,
+} from '../multiverse/engine';
+import { ensureLoaded, loadFromUnityCatalog } from '../multiverse/loader';
 
 interface AppKitWithLakebase {
   lakebase: { query: ProdQuery };
   server: { extend(fn: (app: Application) => void): void };
 }
+
+const DATASET_NAME = 'Northwind Naturals';
 
 // Max 3: the workspace allows 4 running computes (production + 3 universes).
 const SplitBody = z.object({ scenarios: z.array(z.string().trim().min(3).max(300)).min(1).max(3) });
@@ -18,28 +30,19 @@ function fail(res: Response, err: unknown, status = 500) {
   res.status(status).json({ error: message });
 }
 
-async function seedDemo(query: ProdQuery, force: boolean) {
-  await query('CREATE SCHEMA IF NOT EXISTS app');
-  if (force) await query(`DROP TABLE IF EXISTS ${DATASET.table}`);
-  await query(DEMO_TABLE_SQL);
-  const { rows } = await query(`SELECT count(*)::int AS n FROM ${DATASET.table}`);
-  if (z.number().parse(rows[0]?.n) === 0) await query(DEMO_SEED_SQL);
-}
-
 export async function setupMultiverseRoutes(appkit: AppKitWithLakebase) {
   const query: ProdQuery = (text, params) => appkit.lakebase.query(text, params);
   initEngine(query);
   try {
-    await seedDemo(query, false);
+    await ensureLoaded(query);
   } catch (err) {
-    console.warn('[multiverse] demo seed skipped:', err instanceof Error ? err.message : err);
+    console.warn('[multiverse] Unity Catalog load skipped:', err instanceof Error ? err.message : err);
   }
 
   appkit.server.extend((app) => {
     app.get('/api/mv/state', async (_req, res) => {
       try {
-        const [kpis, profile] = await Promise.all([realityKpis(), realityProfile()]);
-        res.json({ dataset: DATASET.table, reality: { kpis, profile }, universes: state() });
+        res.json({ dataset: DATASET_NAME, reality: await realityState(), universes: state() });
       } catch (err) {
         fail(res, err);
       }
@@ -83,12 +86,14 @@ export async function setupMultiverseRoutes(appkit: AppKitWithLakebase) {
       }
     });
 
-    // Demo data only: rebuild the stand-in table. Disable once real data is loaded.
-    app.post('/api/mv/reset-demo', async (_req, res) => {
-      if (DATASET.table !== 'app.customers') return fail(res, new Error('Reset only applies to the demo table'), 400);
+    // Rebuild reality from Unity Catalog. Universes are forks of production, so reloading
+    // under them would make their comparisons meaningless.
+    app.post('/api/mv/reload', async (_req, res) => {
+      if (hasActiveUniverses()) {
+        return fail(res, new Error('Collapse or clean up the open universes before reloading reality'), 409);
+      }
       try {
-        await seedDemo(query, true);
-        res.json({ ok: true });
+        res.json(await loadFromUnityCatalog(query));
       } catch (err) {
         fail(res, err);
       }

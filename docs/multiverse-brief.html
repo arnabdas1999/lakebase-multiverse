@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multiverse: team brief</title>
+<style>
+  @page { size: Letter; margin: 0.5in 0.6in; }
+  :root { --ink: #1b1d22; --muted: #5b6170; --line: #e3e5ea; --accent: #e0492e; --accent-soft: #fdeee9; --teal: #0f6e56; --teal-soft: #e3f4ee; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: var(--ink); font-size: 9.8pt; line-height: 1.38; margin: 0; }
+  h1 { font-size: 26pt; margin: 0; letter-spacing: -0.02em; }
+  h2 { font-size: 12.5pt; margin: 13px 0 5px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink); }
+  h3 { font-size: 10.5pt; margin: 10px 0 3px; }
+  p { margin: 0 0 7px; }
+  .tagline { font-size: 13pt; color: var(--accent); font-weight: 600; margin: 2px 0 4px; }
+  .meta { color: var(--muted); font-size: 9pt; margin-bottom: 12px; }
+  .lede { font-size: 11pt; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 4px; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 17pt; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 8.6pt; }
+  .stat.hot { background: var(--accent-soft); border-color: #f3c2b5; }
+  .stat.hot b { color: var(--accent); }
+  .note { color: var(--muted); font-size: 8.4pt; }
+  ol.flow { margin: 4px 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.flow li { counter-increment: s; position: relative; padding: 4px 0 4px 30px; }
+  ol.flow li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 600; text-align: center; line-height: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 6px; font-size: 9.2pt; }
+  th { text-align: left; font-weight: 600; background: #f4f5f7; padding: 4px 7px; border-bottom: 1px solid var(--line); }
+  td { padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: #f4f5f7; padding: 0 3px; border-radius: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px; }
+  .box.done { background: var(--teal-soft); border-color: #b9e2d4; }
+  .box h3 { margin-top: 0; }
+  .box ul { margin: 0; padding-left: 16px; }
+  .box li { margin: 2px 0; }
+  .quote { border-left: 3px solid var(--accent); padding: 6px 12px; margin: 8px 0; background: #fafafb; font-size: 10.5pt; }
+  .page-break { break-before: page; }
+  .tag { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 0 5px; border-radius: 3px; color: #fff; margin-left: 3px; }
+  .t1 { background: #2f6fdb; } .t2 { background: var(--teal); } .t3 { background: #8a4fd0; }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .member { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 0; padding: 8px 10px; }
+  .member h3 { margin: 0 0 1px; }
+  .member .who { color: var(--muted); font-size: 8.6pt; margin-bottom: 5px; }
+  .member ul { margin: 0 0 4px; padding-left: 15px; }
+  .member li { margin: 2px 0; }
+  .member .files { font-size: 8.2pt; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 4px; }
+  h2 { break-after: avoid; } table, .team, .two, .box, .member, .quote { break-inside: avoid; }
+  .member { font-size: 8.8pt; line-height: 1.3; padding: 7px 9px; } .member .who { font-size: 8.2pt; }
+  .pill { display: inline-block; font-size: 8pt; padding: 0 6px; border-radius: 9px; background: #eef0f3; color: var(--muted); margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Multiverse</h1>
+<div class="tagline">Fork reality. Test strategies. Keep the winner.</div>
+<div class="meta">Team brief · Databricks × Minerva hackathon · NYC · 9 December 2026 · Repo: github.com/arnabdas1999/lakebase-multiverse</div>
+
+<p class="lede"><b>Multiverse is a "what-if machine" for marketing decisions.</b> It takes a brand's real customer data, splits it into parallel copies (universes) in seconds, plays out a different strategy in each copy, and shows side by side which strategy would have done best. The real data is never touched until we choose to promote a winner.</p>
+
+<h2>The problem, in Northwind Naturals' own data</h2>
+<p>Minerva gave us Northwind Naturals, a fictional direct-to-consumer wellness brand whose data is modeled on a real account. It has a retention problem:</p>
+<div class="stats">
+  <div class="stat"><b>6,014</b><span>customers with at least one order (of 10,316 people)</span></div>
+  <div class="stat hot"><b>80%</b><span>haven't ordered in the last 6 months</span></div>
+  <div class="stat"><b>31%</b><span>ever place a second order</span></div>
+  <div class="stat"><b>19%</b><span>have ever subscribed</span></div>
+</div>
+<p class="note">Lapse rates: 88% of one-time buyers vs 60% of subscribers. Paid ads: Meta is the biggest platform (platform ROAS 2.58), then Google (1.29) and TikTok (1.78); overall revenue ÷ ad spend ≈ 3.3. Money in this dataset is on a hidden scale, so we show ratios and % changes, not dollars.</p>
+<p>The marketing team's real question is <b>"which strategy brings customers back and grows revenue?"</b> Today the options are to guess, argue in a meeting, model it in a spreadsheet, or test it live on real customers, which is risky and slow. Copying a production database to experiment on is normally hours of work, so nobody does it casually.</p>
+
+<h2>What Multiverse does: the demo</h2>
+<ol class="flow">
+  <li><b>Universe 0 is reality.</b> Northwind's 6,014 customers live in Lakebase (Databricks' Postgres), with lifecycle, spend, churn and enrichment per customer.</li>
+  <li><b>A judge types three strategies</b>, e.g. "Win back lapsed customers with a VIP offer", "Shift 30% of Meta budget to TikTok", "Push subscriptions with a 15% discount".</li>
+  <li><b>One click forks reality into three real database branches</b>, each a full private copy, about 2.5 seconds each, in parallel.</li>
+  <li><b>AI plays out each strategy on its own branch.</b> The model picks the levers; the data decides how big the effect is; every customer row gets its own dice roll. Simulated customers react in their own voice, based on their real attributes.</li>
+  <li><b>Split-screen showdown.</b> Revenue, active customers, churn and average spend for each universe, each shown as a change vs reality, with "Why these numbers?" receipts showing the exact SQL.</li>
+  <li><b>Collapse the losing timelines</b> (the branches are really deleted, in under half a second) and <b>promote the winner</b> to reality. Lakebase keeps 7 days of history, so reality can always be rewound.</li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2>How the data maps</h2>
+<p>We collapse Minerva's 15 tables into <b>one row per customer</b> in Lakebase. That row is what every universe forks and changes.</p>
+<table>
+  <tr><th style="width:24%">Field</th><th style="width:40%">Built from</th><th>Why it matters</th></tr>
+  <tr><td>Lifecycle segment</td><td>Order history: <b>New</b> (first order in last 90 days), <b>Subscriber</b>, <b>Repeat</b> (2+ orders), <b>One-time</b></td><td>What strategies target. Cities were randomly reshuffled by Minerva, so we don't target by city</td></tr>
+  <tr><td>Churned</td><td>No order in the 6 months before 8 Dec 2026 <span class="pill">our definition</span></td><td>Minerva left churn predictions empty and named building them as a hackathon target</td></tr>
+  <tr><td>Monthly value</td><td><code>ORDER_FACTS</code> sales over the customer's tenure</td><td>Drives the revenue KPI</td></tr>
+  <tr><td>Price sensitivity</td><td>Income band from <code>LEADS_ENRICHED</code> (about half of people), else segment average</td><td>Lower-income customers react more to price rises</td></tr>
+  <tr><td>Persona traits</td><td>Age, job, home ownership, interests (<code>LEAD_AFFINITY_SIGNALS</code>), email engagement, acquisition channel</td><td>Makes "citizen reactions" specific and believable, and showcases Minerva's enrichment</td></tr>
+  <tr><td>Grounding facts</td><td><code>AD_PERFORMANCE</code>, <code>ATTRIBUTION_FACTS</code>, <code>MARKETING_MESSAGE_FACTS</code></td><td>Real ROAS per platform, share of orders from paid social, email open/click rates</td></tr>
+</table>
+
+<h2>Strategies the data can actually support</h2>
+<table>
+  <tr><th style="width:36%">Example scenario</th><th>Grounded in</th></tr>
+  <tr><td>Win back lapsed customers with a VIP offer</td><td>Observed lapse rate per segment (one-time 88%, subscriber 60%); who has opened or clicked email recently</td></tr>
+  <tr><td>Shift 30% of Meta budget to TikTok</td><td>Real platform ROAS (Meta 2.58 vs TikTok 1.78) and the share of customers acquired through paid social</td></tr>
+  <tr><td>Push subscriptions with a 15% discount</td><td>Subscribers lapse far less (60% vs 88%); the discount cuts monthly value</td></tr>
+  <tr><td>Cut paid ads, invest in loyalty perks</td><td>Paid social drives about 38% of attributed orders; loyalty lowers churn pressure on Repeat and Subscriber</td></tr>
+  <tr><td>Raise prices 20% <span class="pill">assumption</span></td><td>The brand never ran price tests, so sensitivity is an assumed range, and is labelled as such in the app</td></tr>
+</table>
+
+<h2>How the numbers stay honest</h2>
+<div class="two">
+  <div>
+    <h3>The AI chooses, the data decides</h3>
+    <p>The model only turns a scenario into levers (which segment, price or spend change, churn pressure, new customers). How much each lever moves customers comes from rates measured in the data, applied per customer on the branch with a random draw.</p>
+  </div>
+  <div>
+    <h3>Every number has a receipt</h3>
+    <p>Each universe lists what it changed (e.g. "820 customers left, from a per-customer draw") with the exact SQL behind it, so "is this made up?" is answered before anyone asks.</p>
+  </div>
+</div>
+<div class="quote">Framing for judges: <b>"Multiverse narrows down which strategies are worth testing for real."</b> It is a well-grounded sandbox, not a forecast. The truly reliable test is still a real A/B test.</div>
+
+<div class="page-break"></div>
+
+<h2>Architecture: everything runs on Databricks</h2>
+<table>
+  <tr><th style="width:26%">Component</th><th>Role in Multiverse</th></tr>
+  <tr><td><b>Unity Catalog</b></td><td>Minerva's 15 tables in <code>workspace.northwind</code>; the AI models as governed model services</td></tr>
+  <tr><td><b>SQL warehouse</b></td><td>Builds the one-row-per-customer table and grounding facts from the raw tables</td></tr>
+  <tr><td><b>Lakebase</b> (serverless Postgres)</td><td>Holds Universe 0 on the <code>production</code> branch. Each universe is a copy-on-write branch with its own compute, so universes can't affect each other</td></tr>
+  <tr><td><b>Foundation models</b></td><td>Qwen3-Next 80B (about 1 s, structured JSON) for plans and reactions; GPT-OSS 120B as automatic fallback</td></tr>
+  <tr><td><b>Databricks Apps + AppKit</b></td><td>Hosts the React + Node app behind workspace login; the app's own identity holds just the permissions it needs</td></tr>
+</table>
+
+<h2>Status</h2>
+<div class="two">
+  <div class="box done">
+    <h3>Built and verified on the deployed app</h3>
+    <ul>
+      <li>Fork 3 universes in parallel: about 2.5 s each, all simulated in about 5 s</li>
+      <li>AI plans, per-customer simulation, receipts with SQL</li>
+      <li>Citizen reactions, ready in under 10 s</li>
+      <li>Collapse losers (0.4 s) and promote the winner (0.2 s)</li>
+      <li>Northwind loaded into Unity Catalog (15 tables)</li>
+      <li>Code on GitHub; dataset kept out of the public repo</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Still to do <span class="pill">owner</span></h3>
+    <ul>
+      <li>Build the Northwind customer table and load it into Lakebase <span class="tag t1">P1</span></li>
+      <li>Grounding facts table (ROAS, lapse rates, email rates) <span class="tag t1">P1</span></li>
+      <li>Marketing levers and lifecycle targeting in the engine <span class="tag t2">P2</span></li>
+      <li>Leading-universe score (revenue + retention) <span class="tag t2">P2</span></li>
+      <li>Personas from enrichment data, divergence chart <span class="tag t3">P3</span></li>
+      <li>Default scenarios, demo script, rehearsal <span class="tag t3">P3</span></li>
+    </ul>
+  </div>
+</div>
+
+<h2>90-second demo script</h2>
+<ol class="flow">
+  <li><b>Hook (15 s):</b> "80% of Northwind's customers haven't come back in six months. Which strategy wins them back? Let's not guess; let's split reality."</li>
+  <li><b>Split (20 s):</b> A judge enters strategies; click <i>Split reality</i>; three real Lakebase branches appear in seconds.</li>
+  <li><b>Showdown (30 s):</b> Walk the KPI deltas, open one receipt, read two customer reactions aloud.</li>
+  <li><b>Mic drop (15 s):</b> <i>Collapse the others</i> deletes the losing branches live; <i>Promote</i> makes the winner reality.</li>
+  <li><b>Close (10 s):</b> "Instant copy-on-write branching turned into a decision tool, all on Databricks."</li>
+</ol>
+
+<h2>Decisions for the team</h2>
+<table>
+  <tr><th style="width:34%">Decision</th><th>Options</th></tr>
+  <tr><td>Churn window</td><td>6 months (80% lapsed: dramatic, win-back focused) or 12 months (fewer lapsed, more "active" customers to move)</td></tr>
+  <tr><td>How to pick the leading universe</td><td>Revenue only (a price hike can "win" while losing over half the customers) or a mix of revenue and retention</td></tr>
+  <tr><td>Hard limit</td><td>The workspace allows 4 Lakebase computes at once (reality + 3 universes), so the demo is capped at 3 strategies</td></tr>
+</table>
+
+<h2>Team and workstreams</h2>
+<p>Three workstreams that meet at two interfaces: <b>the customer table</b> (P1 → P2) and <b>the universe state API</b> (P2 → P3). Each person works and tests alone until the checkpoints.</p>
+<div class="team">
+  <div class="member" style="--c:#2f6fdb">
+    <h3>P1 · Data &amp; grounding</h3>
+    <div class="who">Name: ____________ · Unity Catalog, SQL warehouse</div>
+    <ul>
+      <li>Customer table from the 15 tables: lifecycle, churn, value, income band, persona traits</li>
+      <li>Grounding facts: lapse rates, ROAS per platform, paid-social share, email rates</li>
+      <li>Load both into Lakebase <code>production</code></li>
+      <li>Check numbers against the README (MER ≈ 3.2)</li>
+    </ul>
+    <div class="files">Owns: <code>pipelines/northwind/</code>, <code>dataset.ts</code>, loader</div>
+  </div>
+  <div class="member" style="--c:#0f6e56">
+    <h3>P2 · Engine &amp; Lakebase</h3>
+    <div class="who">Name: ____________ · Node backend, Lakebase, models</div>
+    <ul>
+      <li>Marketing levers (offers, ad budget shift, subscriptions, loyalty) by lifecycle segment</li>
+      <li>Per-customer simulation and receipts using P1's grounding facts</li>
+      <li>Fork, collapse, promote, cleanup</li>
+      <li>Leading score: revenue + retention</li>
+    </ul>
+    <div class="files">Owns: <code>engine.ts</code>, <code>server/lib/*</code>, routes</div>
+  </div>
+  <div class="member" style="--c:#8a4fd0">
+    <h3>P3 · Experience &amp; pitch</h3>
+    <div class="who">Name: ____________ · React UI, story, demo</div>
+    <ul>
+      <li>Split-screen universe cards, KPI deltas, receipts drawer</li>
+      <li>Persona reactions with enrichment details (age, job, interests)</li>
+      <li>Divergence chart across universes (built last)</li>
+      <li>Default scenarios, demo script, backup recording, Q&amp;A prep</li>
+    </ul>
+    <div class="files">Owns: <code>client/src/pages/multiverse/*</code>, <code>docs/</code>, pitch</div>
+  </div>
+</div>
+
+<h2>Build timeline</h2>
+<table>
+  <tr><th style="width:17%">When</th><th style="width:28%">P1 · Data</th><th style="width:28%">P2 · Engine</th><th>P3 · Experience</th></tr>
+  <tr><td>0:00–0:30</td><td>Customer table + churn</td><td>Lever schema + prompt</td><td>Card layout, default scenarios</td></tr>
+  <tr><td><b>0:30 checkpoint</b></td><td colspan="3">P1 hands over table columns → P2 maps them in <code>dataset.ts</code>; P3 mocks the state API with sample JSON</td></tr>
+  <tr><td>0:30–1:15</td><td>Grounding facts; load Lakebase</td><td>Simulation + receipts</td><td>Personas, receipts drawer</td></tr>
+  <tr><td><b>1:15 checkpoint</b></td><td colspan="3">Full run on the deployed app: split → ready → collapse → promote. Fix what breaks together</td></tr>
+  <tr><td>1:15–1:45</td><td>Number checks, fixes</td><td>Leading score, edge cases</td><td>Divergence chart, polish</td></tr>
+  <tr><td>1:45–2:00</td><td colspan="3">Freeze code. Rehearse the 90-second demo twice; record a backup video</td></tr>
+</table>
+
+<h2>How we work together</h2>
+<div class="two">
+  <div>
+    <h3>Git</h3>
+    <p>Everyone is a collaborator on <code>lakebase-multiverse</code> and commits under their own GitHub account. One branch per workstream (<code>data/…</code>, <code>engine/…</code>, <code>ui/…</code>), merged to <code>main</code> by pull request after a quick review; only <code>main</code> is deployed.</p>
+  </div>
+  <div>
+    <h3>Shared resources</h3>
+    <p>One workspace, one Lakebase project, one app. Only P2 deletes branches; nobody edits <code>production</code> by hand. Minerva's dataset stays out of GitHub.</p>
+  </div>
+</div>
+
+<h2>Risks and fallbacks</h2>
+<table>
+  <tr><th style="width:30%">Risk</th><th>Fallback</th></tr>
+  <tr><td>Branching slow or 4-compute limit hit</td><td>Split deletes stale universes first; max 3 scenarios; pre-fork before judging</td></tr>
+  <tr><td>Model slow or bad JSON</td><td>Strict JSON schema, auto-fallback to GPT-OSS 120B, clamped values</td></tr>
+  <tr><td>"Is this just made up?"</td><td>Open a receipt: exact SQL and the measured Northwind rate behind it</td></tr>
+  <tr><td>Live demo fails on stage</td><td>Backup screen recording of a full run</td></tr>
+  <tr><td>Integration breaks late</td><td>Interfaces fixed at the 0:30 checkpoint; code freeze at 1:45</td></tr>
+</table>
+
+
+
+</body>
+</html>
