@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider, NavLink, Outlet } from 'react-router';
+import { createBrowserRouter, RouterProvider, NavLink, Outlet, useLocation } from 'react-router';
 import { useState } from 'react';
 import {
   Button,
@@ -50,6 +50,10 @@ function NavLinks({ className, linkClass, onClick }: { className?: string; linkC
 function Layout() {
   const isMobile = useIsMobile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // The Multiverse page draws its own full-bleed top bar.
+  const fullBleed = useLocation().pathname === '/';
+
+  if (fullBleed) return <Outlet />;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
