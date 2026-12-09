@@ -1,0 +1,58 @@
+bundle:
+  name: databrick-hackathon
+
+variables:
+  sql_warehouse_id:
+    description: SQL Warehouse ID
+  postgres_branch:
+    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches {project-name}`, select the desired item from the output array and use its .name value. Requires the project resource name.
+  postgres_database:
+    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+
+resources:
+  apps:
+    app:
+      name: "databrick-hackathon"
+      description: "A Databricks App powered by AppKit"
+      source_code_path: ./
+
+      # Start the app automatically on deploy.
+      lifecycle:
+        started: true
+      # Uncomment to enable on behalf of user API scopes. Available scopes: sql, genie, files, model-serving
+      # user_api_scopes:
+      #   - sql
+
+      # The resources which this app has access to.
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          postgres:
+            branch: ${var.postgres_branch}
+            database: ${var.postgres_database}
+            permission: CAN_CONNECT_AND_CREATE
+        # Foundation models as Unity Catalog model services (called via /ai-gateway/mlflow/v1).
+        - name: model
+          uc_securable:
+            securable_type: MODEL_SERVICE
+            permission: EXECUTE
+            securable_full_name: system.ai.qwen3-next-80b-a3b-instruct
+        - name: model-fallback
+          uc_securable:
+            securable_type: MODEL_SERVICE
+            permission: EXECUTE
+            securable_full_name: system.ai.gpt-oss-120b
+
+targets:
+  default:
+    default: true
+    workspace:
+      host: https://dbc-f37a380a-b2ed.cloud.databricks.com
+
+    variables:
+      sql_warehouse_id: 646686bd5733abf7
+      postgres_branch: projects/hackathon-db/branches/production
+      postgres_database: projects/hackathon-db/branches/production/databases/databricks-postgres

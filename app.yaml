@@ -1,0 +1,10 @@
+command: ['pnpm', 'run', 'start']
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
+  - name: MODEL_SERVICE
+    valueFrom: model
+  - name: MODEL_SERVICE_FALLBACK
+    valueFrom: model-fallback
