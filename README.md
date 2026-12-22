@@ -1,4 +1,18 @@
-# databrick-hackathon
+# Multiverse
+
+**Winner · Databricks × Minerva Hackathon**
+
+Would a retention offer keep enough customers to justify its cost? Multiverse compares up to three campaigns with a no-change baseline using Northwind data. Each campaign runs on a separate Databricks Lakebase branch.
+
+## How the comparison works
+
+1. **Start from the same data.** The [loader](server/multiverse/loader.ts) imports customer data from Unity Catalog. The [dataset queries](server/multiverse/dataset.ts) calculate the baseline and segment statistics.
+2. **Isolate each experiment.** The [branch helpers](server/lib/branches.ts) give each campaign its own copy of the starting data. The [simulation engine](server/multiverse/engine.ts) reuses the same random draws across scenarios to make their differences easier to interpret.
+3. **Compare the projections.** The [dashboard](client/src/pages/multiverse/MultiversePage.tsx) shows how projected revenue and customer retention change. These are modeled outcomes. A live campaign could behave differently.
+
+See the [engine contract](docs/engine-contract.md) for the inputs, outputs and scoring formula.
+
+## Development environment
 
 A Databricks App powered by [AppKit](https://developers.databricks.com/docs/appkit/v0/), featuring React, TypeScript, and Tailwind CSS.
 
