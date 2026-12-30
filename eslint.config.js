@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/coverage/**',
       'client/dist/**',
       '**.databricks/**',
+      // Written by `appkit generate-types`
+      'shared/appkit-types/**',
     ],
   },
 
@@ -61,6 +63,14 @@ export default tseslint.config(
     files: ['server/**/*.ts', '*.config.{js,ts}'],
     rules: {
       '@typescript-eslint/no-var-requires': 'off',
+    },
+  },
+
+  // Test plugins must match AppKit's async signatures, even with nothing to await
+  {
+    files: ['**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/require-await': 'off',
     },
   },
 
